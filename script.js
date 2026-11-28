@@ -50,7 +50,11 @@ readMoreButtons.forEach(function(btn) {
 });
 
 // Имитация базы данных статей
-const initialArticles = [
+let initialArticles =
+localStorage.setItem('myBlogPosts', 
+JSON.stringify(initialArticles));
+
+JSON.parse(localStorage.getItem('myBlogPosts')) || [
     {
         id: 1,
         title: "Введение в кинематику — 1 урок",
@@ -177,4 +181,120 @@ searchInput.addEventListener('input', function(event) {
 
     // Перерисовываем страницу с отфильтрованными статьями
     renderArticles(filteredArticles);
+});
+
+// Массив статей (глобальная "база данных")
+if (typeof window.initialArticles === 'undefined') {
+    window.initialArticles = [];
+}
+
+// Функция отрисовки (если её нет — создаём простую)
+if (typeof window.renderArticles !== 'undefined' && typeof window.renderArticles === 'function') {
+    // уже есть — используем её
+} else {
+    window.renderArticles = function(articles) {
+        const container = document.getElementById('articlesContainer')
+            || document.getElementById('articles')
+            || document.querySelector('.articles');
+
+        if (!container) {
+            console.warn('Контейнер для статей не найден (id="articlesContainer")');
+            return;
+        }
+
+        container.innerHTML = '';
+
+        articles.forEach(function(article) {
+            const el = document.createElement('article');
+
+            const h2 = document.createElement('h2');
+            h2.textContent = article.title;
+
+            const time = document.createElement('time');
+            time.setAttribute('datetime', article.isoDate);
+            time.textContent = article.date;
+
+            const p = document.createElement('p');
+            p.textContent = article.text;
+
+            const tags = document.createElement('div');
+            tags.className = 'tags';
+            tags.textContent = article.tags;
+
+            el.appendChild(h2);
+            el.appendChild(time);
+            el.appendChild(p);
+            el.appendChild(tags);
+            container.appendChild(el);
+        });
+    };
+}
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    const addForm = document.getElementById('addArticleForm');
+    const postTitleInput = document.getElementById('postTitle');
+    const postTextInput = document.getElementById('postText');
+    const postTagsInput = document.getElementById('postTags');
+
+    if (!addForm || !postTitleInput || !postTextInput || !postTagsInput) {
+        console.error('Не найдены элементы формы. Проверьте id:', {
+            addArticleForm: !!addForm,
+            postTitle: !!postTitleInput,
+            postText: !!postTextInput,
+            postTags: !!postTagsInput
+        });
+        return;
+    }
+
+    addForm.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const titleValue = postTitleInput.value.trim();
+        const textValue = postTextInput.value.trim();
+        const tagsValue = postTagsInput.value.trim() || '#методикаобучения';
+
+        if (!titleValue || !textValue) {
+            alert('Заполните заголовок и текст статьи');
+            return;
+        }
+        if (titleValue.length < 5) {
+    alert('Ошибка: Заголовок статьи должен быть не короче 5 символов!');
+    return; // Останавливает выполнение функции, статья не добавится
+}
+
+if (textValue.length < 20) {
+    alert('Ошибка: Описание слишком короткое. Расскажите подробнее (минимум 20 символов)!');
+    return;
+}
+        
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+        const isoDate = today.toISOString().split('T')[0];
+
+        const newArticle = {
+            id: window.initialArticles.length + 1,
+            title: titleValue,
+            date: formattedDate,
+            isoDate: isoDate,
+            text: textValue,
+            tags: tagsValue
+        };
+
+        window.initialArticles.unshift(newArticle);
+        window.renderArticles(window.initialArticles);
+
+        addForm.reset();
+
+        console.log('Статья добавлена:', newArticle);
+    });
+});
+document.getElementById('addArticleForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    console.log('Форма работает!');
 });
