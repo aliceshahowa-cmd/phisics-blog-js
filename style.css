@@ -1,11 +1,5 @@
-/* =======================================================================
-   ПОДКЛЮЧЕНИЕ ШРИФТОВ
-   =======================================================================*/
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap');
 
-/* =======================================================================
-   1. ГЛОБАЛЬНЫЙ СБРОС И ПЕРЕМЕННЫЕ
-   =======================================================================*/
 *, *::before, *::after {
     margin: 0;
     padding: 0;
@@ -13,18 +7,18 @@
 }
 
 :root {
-    --bg:            #fdfbf7;   /* молочный */
-    --surface:       #ffffff;   /* карточки */
-    --surface-alt:   #f7f3ec;   /* тёплый молочный */
-    --text:          #1b2733;
+    --bg:            #fdfbf7;
+    --surface:       #ffffff;
+    --surface-alt:   #f3f8fc;
+    --text:          #1b2a3a;
     --text-muted:    #64748b;
-    --primary:       #0b4f6c;   /* насыщенный океанический синий */
-    --primary-dark:  #083a50;
-    --accent:        #1b7a99;   /* светлее океан */
-    --accent-hover:  #14627d;
-    --accent-soft:   #4fa8c7;   /* блик */
-    --border:        #e6dfd2;
-    --shadow:        0 6px 18px rgba(11, 79, 108, 0.07);
+    --primary:       #3a8dbf;
+    --primary-dark:  #2b6f99;
+    --accent:        #5fb3d9;
+    --accent-hover:  #4a9cc4;
+    --accent-soft:   #a8d8ef;
+    --border:        #dce8f2;
+    --shadow:        0 6px 18px rgba(58, 141, 191, 0.08);
     --radius:        12px;
     --radius-sm:     8px;
 }
@@ -35,6 +29,8 @@ body {
     background-color: var(--bg);
     color: var(--text);
     transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+    min-height: 100vh;
 }
 
 h1, h2, h3, h4 {
@@ -42,17 +38,16 @@ h1, h2, h3, h4 {
     letter-spacing: -0.01em;
 }
 
-/* =======================================================================
-   2. ШАПКА И НАВИГАЦИЯ
-   =======================================================================*/
 body > header {
-    background: linear-gradient(135deg, #0b4f6c 0%, #14627d 100%);
+    background: linear-gradient(135deg, #3a8dbf 0%, #5fb3d9 100%);
     color: #ffffff;
     padding: 22px 40px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 12px rgba(11, 79, 108, 0.25);
+    box-shadow: 0 2px 12px rgba(58, 141, 191, 0.22);
+    flex-wrap: wrap;
+    gap: 15px;
 }
 
 body > header h1 {
@@ -66,23 +61,24 @@ nav ul {
     display: flex;
     gap: 25px;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 nav ul li a {
-    color: #eaf4f7;
+    color: #eef7fc;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.3s ease;
 }
 
 nav ul li a:hover {
-    color: #9fd3e3;
+    color: #d6ecf8;
 }
 
 .theme-btn {
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.18);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     padding: 8px 16px;
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -92,24 +88,25 @@ nav ul li a:hover {
 }
 
 .theme-btn:hover {
-    background-color: rgba(255, 255, 255, 0.25);
+    background-color: rgba(255, 255, 255, 0.3);
     transform: translateY(-1px);
 }
 
-/* =======================================================================
-   3. ОСНОВНОЙ КОНТЕНТ И ДВУХКОЛОНОЧНАЯ СЕТКА
-   =======================================================================*/
 main {
+    width: 100%;
     max-width: 1150px;
     margin: 40px auto;
     padding: 0 20px;
     display: flex;
     gap: 30px;
     align-items: flex-start;
+    box-sizing: border-box;
 }
 
 main section {
     flex: 7;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 section h2 {
@@ -119,7 +116,6 @@ section h2 {
     margin-bottom: 25px;
 }
 
-/* Карточка статьи */
 article {
     background-color: var(--surface);
     padding: 30px;
@@ -128,10 +124,14 @@ article {
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
     transition: box-shadow 0.25s ease, transform 0.25s ease;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 article:hover {
-    box-shadow: 0 12px 30px rgba(11, 79, 108, 0.12);
+    box-shadow: 0 12px 30px rgba(58, 141, 191, 0.14);
     transform: translateY(-2px);
 }
 
@@ -148,6 +148,7 @@ article header h3 {
     font-weight: 700 !important;
     color: var(--primary) !important;
     display: block !important;
+    overflow-wrap: break-word;
 }
 
 article header p {
@@ -155,18 +156,16 @@ article header p {
     color: var(--text-muted) !important;
 }
 
-/* Превью текста: обрезка одной строкой, без -webkit-line-clamp */
 .article-text.short {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* Кнопка «Читать далее» */
 .read-more-btn {
     background: none;
     border: none;
-    color: var(--accent);
+    color: var(--accent-hover);
     font-weight: 600;
     cursor: pointer;
     padding: 0;
@@ -178,22 +177,22 @@ article header p {
 }
 
 .read-more-btn:hover {
-    color: var(--primary);
+    color: var(--primary-dark);
 }
 
-/* Подвал статьи */
 article footer {
     border-top: 1px dashed var(--border);
     padding-top: 15px;
     font-size: 0.9rem;
-    color: var(--accent);
+    color: var(--accent-hover);
     font-weight: 600;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-/* Кнопка лайка */
 .like-btn {
     background-color: var(--surface-alt);
     color: var(--primary);
@@ -207,7 +206,7 @@ article footer {
 }
 
 .like-btn:hover {
-    background-color: #efe8db;
+    background-color: #e6f1fa;
 }
 
 .like-btn.liked {
@@ -217,13 +216,15 @@ article footer {
     cursor: default;
 }
 
-/* Боковая панель */
 main aside {
     flex: 3;
     background-color: var(--surface-alt);
     padding: 25px;
     border-radius: var(--radius);
     border-left: 6px solid var(--primary);
+    min-width: 0;
+    overflow-wrap: break-word;
+    box-sizing: border-box;
 }
 
 aside h3 {
@@ -241,12 +242,9 @@ aside p {
     color: #4a5568;
 }
 
-/* =======================================================================
-   4. ПОДВАЛ САЙТА
-   =======================================================================*/
 body > footer {
-    background: linear-gradient(135deg, #0b4f6c 0%, #083a50 100%);
-    color: #eaf4f7;
+    background: linear-gradient(135deg, #2b6f99 0%, #3a8dbf 100%);
+    color: #eef7fc;
     text-align: center;
     padding: 28px;
     margin-top: 60px;
@@ -258,7 +256,7 @@ body > footer p {
 }
 
 body > footer a {
-    color: #9fd3e3;
+    color: #d6ecf8;
     text-decoration: none;
     font-weight: 600;
 }
@@ -267,9 +265,6 @@ body > footer a:hover {
     text-decoration: underline;
 }
 
-/* =======================================================================
-   5. ЖИВОЙ ПОИСК
-   =======================================================================*/
 .search-container {
     margin-bottom: 25px;
 }
@@ -285,11 +280,12 @@ body > footer a:hover {
     background-color: var(--surface);
     color: var(--text);
     transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 #searchInput:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(27, 122, 153, 0.18);
+    box-shadow: 0 0 0 3px rgba(95, 179, 217, 0.2);
 }
 
 .no-results {
@@ -299,9 +295,6 @@ body > footer a:hover {
     margin-top: 20px;
 }
 
-/* =======================================================================
-   6. ФОРМА ДОБАВЛЕНИЯ СТАТЕЙ
-   =======================================================================*/
 .article-form {
     background-color: var(--surface);
     padding: 25px;
@@ -309,6 +302,7 @@ body > footer a:hover {
     border: 1px solid var(--border);
     margin-bottom: 35px;
     box-shadow: var(--shadow);
+    box-sizing: border-box;
 }
 
 .article-form h3 {
@@ -341,12 +335,13 @@ body > footer a:hover {
     background-color: var(--surface);
     color: var(--text);
     transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(27, 122, 153, 0.15);
+    box-shadow: 0 0 0 3px rgba(95, 179, 217, 0.16);
 }
 
 .submit-btn {
@@ -368,9 +363,6 @@ body > footer a:hover {
     transform: translateY(-1px);
 }
 
-/* =======================================================================
-   7. МОДАЛЬНОЕ ОКНО
-   =======================================================================*/
 .modal {
     display: none;
     position: fixed;
@@ -379,11 +371,13 @@ body > footer a:hover {
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(8, 30, 42, 0.55);
+    background-color: rgba(27, 42, 58, 0.5);
     backdrop-filter: blur(4px);
     align-items: center;
     justify-content: center;
     transition: all 0.3s ease;
+    padding: 15px;
+    box-sizing: border-box;
 }
 
 .modal-content {
@@ -391,12 +385,13 @@ body > footer a:hover {
     padding: 38px;
     border-radius: 16px;
     max-width: 700px;
-    width: 90%;
+    width: 100%;
     max-height: 85vh;
     overflow-y: auto;
     position: relative;
-    box-shadow: 0 20px 50px rgba(8, 30, 42, 0.3);
+    box-shadow: 0 20px 50px rgba(27, 42, 58, 0.28);
     animation: slideDown 0.3s ease;
+    box-sizing: border-box;
 }
 
 .close-modal {
@@ -411,7 +406,7 @@ body > footer a:hover {
 }
 
 .close-modal:hover {
-    color: var(--accent);
+    color: var(--accent-hover);
     transform: rotate(90deg);
 }
 
@@ -468,28 +463,25 @@ body > footer a:hover {
 }
 
 #modalBody .modal-tags {
-    color: var(--accent);
+    color: var(--accent-hover);
     font-weight: 700;
     margin-top: 25px;
     border-top: 1px dashed var(--border);
     padding-top: 15px;
 }
 
-/* =======================================================================
-   8. ТЁМНАЯ ТЕМА (океан ночью)
-   =======================================================================*/
 body.dark-theme {
-    background-color: #0a1a24;
+    background-color: #0d1b26;
     color: #e2eef3;
 }
 
 body.dark-theme header {
-    background: linear-gradient(135deg, #061824 0%, #0b2a3a 100%);
+    background: linear-gradient(135deg, #0a2233 0%, #123a52 100%);
 }
 
 body.dark-theme article {
-    background-color: #0f2633;
-    border-color: #1d3a4a;
+    background-color: #12293a;
+    border-color: #1e4055;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -504,7 +496,7 @@ body.dark-theme article header p {
 }
 
 body.dark-theme aside {
-    background-color: #0f2633;
+    background-color: #12293a;
     border-left-color: var(--accent-soft);
 }
 
@@ -521,24 +513,24 @@ body.dark-theme .read-more-btn:hover {
 }
 
 body.dark-theme .like-btn {
-    background-color: #1d3a4a;
+    background-color: #1e4055;
     color: #eaf4f7;
-    border-color: #2a5166;
+    border-color: #2a5670;
 }
 
 body.dark-theme .like-btn:hover {
-    background-color: #24475a;
+    background-color: #265a78;
 }
 
 body.dark-theme #searchInput {
-    background-color: #0f2633;
+    background-color: #12293a;
     color: #eaf4f7;
-    border-color: #1d3a4a;
+    border-color: #1e4055;
 }
 
 body.dark-theme .article-form {
-    background-color: #0f2633;
-    border-color: #1d3a4a;
+    background-color: #12293a;
+    border-color: #1e4055;
 }
 
 body.dark-theme .article-form h3 {
@@ -551,20 +543,20 @@ body.dark-theme .form-group label {
 
 body.dark-theme .form-group input,
 body.dark-theme .form-group textarea {
-    background-color: #0a1a24;
+    background-color: #0d1b26;
     color: #eaf4f7;
-    border-color: #1d3a4a;
+    border-color: #1e4055;
 }
 
 body.dark-theme .form-group input:focus,
 body.dark-theme .form-group textarea:focus {
     border-color: var(--accent-soft);
-    box-shadow: 0 0 0 3px rgba(79, 168, 199, 0.18);
+    box-shadow: 0 0 0 3px rgba(168, 216, 239, 0.18);
 }
 
 body.dark-theme .submit-btn {
     background-color: var(--accent-soft);
-    color: #061824;
+    color: #0a2233;
 }
 
 body.dark-theme .submit-btn:hover {
@@ -573,9 +565,9 @@ body.dark-theme .submit-btn:hover {
 }
 
 body.dark-theme .modal-content {
-    background-color: #0f2633;
+    background-color: #12293a;
     color: #e2eef3;
-    border: 1px solid #1d3a4a;
+    border: 1px solid #1e4055;
 }
 body.dark-theme #modalBody h3 {
     color: #eaf4f7;
@@ -585,14 +577,11 @@ body.dark-theme #modalBody ul li {
     color: #c3d6df;
 }
 body.dark-theme #modalBody .formula {
-    background-color: #0a1a24;
+    background-color: #0d1b26;
     color: var(--accent-soft);
     border-left-color: var(--accent-soft);
 }
 
-/* =======================================================================
-   9. АДАПТИВНОСТЬ
-   =======================================================================*/
 @media (max-width: 768px) {
     body > header {
         flex-direction: column;
@@ -605,22 +594,57 @@ body.dark-theme #modalBody .formula {
         justify-content: center;
         gap: 15px;
         flex-wrap: wrap;
+        padding: 0;
     }
 
     main {
         flex-direction: column;
         gap: 20px;
         margin: 20px auto;
-        padding: 0 10px;
+        padding: 0 12px;
+        width: 100%;
     }
 
     main section,
     main aside {
         flex: none;
         width: 100%;
+        min-width: 0;
     }
 
     article {
-        padding: 20px;
+        padding: 18px;
+        margin-bottom: 22px;
+    }
+
+    article header h3 {
+        font-size: 1.25rem !important;
+    }
+
+    body > header h1 {
+        font-size: 1.4rem;
+    }
+
+    .modal-content {
+        padding: 22px;
+        width: 100%;
+    }
+
+    #modalBody h3 {
+        font-size: 1.4rem;
+    }
+}
+
+@media (max-width: 400px) {
+    main {
+        padding: 0 8px;
+    }
+
+    article {
+        padding: 14px;
+    }
+
+    .article-form {
+        padding: 16px;
     }
 }

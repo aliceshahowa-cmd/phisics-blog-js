@@ -1,32 +1,14 @@
 // =======================================================================
-// 1. ГЛОБАЛЬНЫЙ МАССИВ И ЗАГРУЗКА СТАТЕЙ ИЗ SQLITE (ПР9, Этап 2)
+// 1. ГЛОБАЛЬНЫЙ МАССИВ СТАТЕЙ
 // =======================================================================
 let allArticles = [];
 const postsContainer = document.getElementById('postsContainer');
 
-// Асинхронная функция загрузки статей с бэкенда
-async function loadArticlesFromServer() {
-    try {
-        const response = await fetch('/api/posts');
-        allArticles = await response.json();
-        renderArticles(allArticles);
-    } catch (error) {
-        console.error('Не удалось загрузить статьи с сервера:', error);
-        postsContainer.innerHTML = '<p class="no-results">Ошибка соединения с сервером. Попробуйте позже.</p>';
-    }
-}
-
-// Helper для очистки превью текста в ленте блога от HTML-тегов
-function getPlainText(htmlString) {
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = htmlString;
-    const formulas = tempDiv.querySelectorAll('.formula');
-    formulas.forEach(f => f.textContent = " [Формула] ");
-    return tempDiv.textContent || tempDiv.innerText || "";
-}
+// Берём статьи из массива initialArticles, объявленного в HTML
+allArticles = initialArticles;
 
 // =======================================================================
-// 2. ФУНКЦИЯ ДИНАМИЧЕСКОГО РЕНДЕРИНГА СТАТЕЙ
+// 2. РЕНДЕРИНГ СТАТЕЙ
 // =======================================================================
 function renderArticles(articlesArray) {
     postsContainer.innerHTML = '';
@@ -36,40 +18,29 @@ function renderArticles(articlesArray) {
         return;
     }
 
-    const likedIds = JSON.parse(localStorage.getItem('likedPostIds')) || [];
-
     articlesArray.forEach(article => {
-        const plainTextSnippet = getPlainText(article.text);
-        const isAlreadyLiked = likedIds.includes(article.id);
-        const likedClass = isAlreadyLiked ? 'liked' : '';
-        const likedText = isAlreadyLiked ? '❤ Вы лайкнули' : '❤ Лайк';
-
         const articleHtml = `
             <article data-id="${article.id}">
                 <header>
                     <h3>${article.title}</h3>
                     <p>Опубликовано: <time datetime="${article.isoDate}">${article.date}</time></p>
                 </header>
-                <p class="article-text short">${plainTextSnippet}</p>
+                <p class="article-text short">${article.text}</p>
                 <button class="read-more-btn">Читать далее</button>
                 <footer>
                     <p>Теги: ${article.tags}</p>
-                    <button class="like-btn ${likedClass}"><span>${likedText}</span> (<span class="like-count">${article.likes || 0}</span>)</button>
                 </footer>
             </article>
         `;
         postsContainer.insertAdjacentHTML('beforeend', articleHtml);
     });
 
-    initLikeButtons();
     initReadMoreButtons();
+    initModal();
 }
 
-// Запускаем загрузку статей при открытии страницы
-loadArticlesFromServer();
-
 // =======================================================================
-// 3. РЕАЛИЗАЦИЯ ЖИВОГО ПОИСКА (ПО МАССИВУ allArticles)
+// 3. ЖИВОЙ ПОИСК
 // =======================================================================
 const searchInput = document.getElementById('searchInput');
 
@@ -89,11 +60,11 @@ if (searchInput) {
 }
 
 // =======================================================================
-// 4. ЛОГИКА РАБОТЫ МОДАЛЬНОГО ОКНА (ОТКРЫТИЕ СТАТЬИ)
+// 4. КНОПКИ «ЧИТАТЬ ДАЛЕЕ» И МОДАЛЬНОЕ ОКНО
 // =======================================================================
 const modal = document.getElementById('articleModal');
 const modalBody = document.getElementById('modalBody');
-const closeModalSpan = document.querySelector('.close-modal'); // ← было оборвано
+const closeModalSpan = document.querySelector('.close-modal');
 
 function initReadMoreButtons() {
     const readMoreButtons = document.querySelectorAll('.read-more-btn');
@@ -108,7 +79,7 @@ function initReadMoreButtons() {
             modalBody.innerHTML = `
                 <h3>${fullArticle.title}</h3>
                 <p class="modal-date">Опубликовано: ${fullArticle.date}</p>
-                ${fullArticle.text.startsWith('<p>') ? fullArticle.text : `<p>${fullArticle.text}</p>`}
+                <p>${fullArticle.text}</p>
                 <p class="modal-tags">Теги: ${fullArticle.tags}</p>
             `;
 
@@ -117,76 +88,46 @@ function initReadMoreButtons() {
     });
 }
 
-if (closeModalSpan) {
-    closeModalSpan.addEventListener('click', function() {
-        modal.style.display = 'none';
-    });
-}
-
-window.addEventListener('click', function(event) {
-    if (event.target === modal) {
-        modal.style.display = 'none';
+function initModal() {
+    if (closeModalSpan) {
+        closeModalSpan.onclick = function() {
+            modal.style.display = 'none';
+        };
     }
-});
 
-// =======================================================================
-// 5. ОТПРАВКА ЛАЙКОВ НА СЕРВЕР (PATCH /api/posts/:id/like)
-// =======================================================================
-function initLikeButtons() {
-    const likeButtons = document.querySelectorAll('.like-btn');
-    likeButtons.forEach(function(button) {
-        button.addEventListener('click', async function() {
-            const articleId = parseInt(button.closest('article').getAttribute('data-id'));
-            const likedIds = JSON.parse(localStorage.getItem('likedPostIds')) || [];
-
-            if (likedIds.includes(articleId)) return;
-
-            try {
-                const response = await fetch(`/api/posts/${articleId}/like`, {
-                    method: 'PATCH'
-                });
-
-                if (response.ok) {
-                    const updated = await response.json();
-                    const targetArticle = allArticles.find(item => item.id === articleId);
-                    if (targetArticle) {
-                        targetArticle.likes = updated.likes;
-                    }
-
-                    likedIds.push(articleId);
-                    localStorage.setItem('likedPostIds', JSON.stringify(likedIds));
-
-                    const countSpan = button.querySelector('.like-count');
-                    const textSpan = button.querySelector('span');
-                    countSpan.textContent = updated.likes;
-                    textSpan.textContent = '❤ Вы лайкнули';
-                    button.classList.add('liked');
-                }
-            } catch (error) {
-                console.error('Ошибка при отправке лайка:', error);
-            }
-        });
-    });
+    window.onclick = function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
 }
 
 // =======================================================================
-// 6. ПЕРЕКЛЮЧАТЕЛЬ ТЕМ ОФОРМЛЕНИЯ
+// 5. ПЕРЕКЛЮЧАТЕЛЬ ТЕМ
 // =======================================================================
 const themeButton = document.getElementById('themeBtn');
 
 if (themeButton) {
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-theme');
+        themeButton.textContent = '☀ Светлая тема';
+    }
+
     themeButton.addEventListener('click', function() {
         document.body.classList.toggle('dark-theme');
+
         if (document.body.classList.contains('dark-theme')) {
-            themeButton.textContent = 'Светлая тема';
+            themeButton.textContent = '☀ Светлая тема';
+            localStorage.setItem('theme', 'dark');
         } else {
-            themeButton.textContent = 'Темная тема';
+            themeButton.textContent = '🌙 Тёмная тема';
+            localStorage.setItem('theme', 'light');
         }
     });
 }
 
 // =======================================================================
-// 7. ОТПРАВКА НОВОЙ СТАТЬИ НА СЕРВЕР (ПР9, Этап 3: POST /api/posts)
+// 6. ФОРМА ДОБАВЛЕНИЯ СТАТЬИ (локально, без сервера)
 // =======================================================================
 const addForm = document.getElementById('addArticleForm');
 const postTitleInput = document.getElementById('postTitle');
@@ -194,52 +135,44 @@ const postTextInput = document.getElementById('postText');
 const postTagsInput = document.getElementById('postTags');
 
 if (addForm) {
-    addForm.addEventListener('submit', async function(event) {
+    addForm.addEventListener('submit', function(event) {
         event.preventDefault();
 
         const titleValue = postTitleInput.value.trim();
         const textValue = postTextInput.value.trim();
-        const tagsValue = postTagsInput.value.trim() || "#физика #код";
+        const tagsValue = postTagsInput.value.trim() || '#физика #код';
 
         if (titleValue.length < 5) {
             alert('Ошибка: Заголовок статьи должен быть не короче 5 символов!');
             return;
         }
         if (textValue.length < 20) {
-            alert('Ошибка: Описание слишком короткое. Расскажите подробнее (минимум 20 символов)!');
+            alert('Ошибка: Описание слишком короткое (минимум 20 символов)!');
             return;
         }
 
         const today = new Date();
-        const formattedDate = today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-        const isoDate = today.toISOString().split('T')[0]; // ← было split('T') → массив
+        const formattedDate = today.toLocaleDateString('ru-RU', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const isoDate = today.toISOString().split('T')[0];
 
-        const articleData = {
+        const newArticle = {
+            id: Date.now(),
             title: titleValue,
             date: formattedDate,
             isoDate: isoDate,
-            text: textValue.includes('<p>') ? textValue : `<p>${textValue}</p>`,
+            text: textValue,
             tags: tagsValue
         };
 
-        try {
-            const response = await fetch('/api/posts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(articleData)
-            });
-
-            if (response.ok) {
-                const createdArticle = await response.json();
-                allArticles.unshift(createdArticle);
-                renderArticles(allArticles);
-                addForm.reset();
-            } else {
-                alert('Ошибка при сохранении статьи на сервере.');
-            }
-        } catch (error) {
-            console.error('Сетевая ошибка:', error);
-            alert('Не удалось связаться с сервером.');
-        }
+        allArticles.unshift(newArticle);
+        renderArticles(allArticles);
+        addForm.reset();
     });
 }
+
+// =======================================================================
+// 7. ПЕРВИЧНЫЙ РЕНДЕР
+// =======================================================================
+renderArticles(allArticles);

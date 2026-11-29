@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Динамика Кода | Главная</title>
+    <title>Метод-физик | Главная</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <!-- Главная шапка сайта -->
     <header>
-        <h1>Динамика Кода</h1>
+        <h1>Метод-физик</h1>
         <nav>
             <ul>
                 <li><a href="#">Главная</a></li>
@@ -31,15 +31,15 @@
                 <h3>Добавить новую публикацию</h3>
                 <div class="form-group">
                     <label for="postTitle">Заголовок статьи:</label>
-                    <input type="text" id="postTitle" required placeholder="Например: Симуляция гравитации на Python">
+                    <input type="text" id="postTitle" required placeholder="Например: План моего урока">
                 </div>
                 <div class="form-group">
                     <label for="postText">Текст статьи:</label>
-                    <textarea id="postText" rows="4" required placeholder="Опишите физические формулы и алгоритмы их реализации..."></textarea>
+                    <textarea id="postText" rows="4" required placeholder="Опишите Ваш урок по разделу..."></textarea>
                 </div>
                 <div class="form-group">
                     <label for="postTags">Теги (через пробел):</label>
-                    <input type="text" id="postTags" placeholder="Например: #физика #механика #python">
+                    <input type="text" id="postTags" placeholder="Например: #кинематика #9класс #планурока">
                 </div>
                 <button type="submit" class="submit-btn">Опубликовать статью</button>
             </form>
@@ -49,25 +49,25 @@
                 <input type="text" id="searchInput" placeholder="Поиск по названию, тексту или тегам...">
             </div>
 
-            <!-- Контейнер для динамического вывода статей из JavaScript -->
+            <!-- Контейнер для динамического вывода статей -->
             <div id="postsContainer">
-                <!-- Статьи будут генерироваться здесь автоматически -->
+                <!-- Статьи генерируются здесь -->
             </div>
         </section>
 
-        <!-- Боковая панель (Sidebar) -->
+        <!-- Боковая панель -->
         <aside>
             <h3>Об авторе</h3>
-            <p>Привет! Меня зовут Александр. Я изучаю физику и программирование, создаю симуляции движения на Python и рассказываю, как формулы из учебника работают в реальных IT-проектах.</p>
-            
+            <p>Привет! Меня зовут Алиса. Я являюсь учителем физики в средней и основной школе. Этот сайт создан мной для публикации планов уроков и методических разработок. Также Вы можете делиться своими разработками!</p>
+
             <h3>Подписка</h3>
-            <p>Следите за новыми разборами физических движков и алгоритмов в Telegram и YouTube.</p>
+            <p>Следите за новостями в моих Telegram и YouTube.</p>
         </aside>
     </main>
 
     <!-- Подвал сайта -->
     <footer>
-        <p>© 2026 Динамика Кода. Все права защищены.</p>
+        <p>© 2026 Метод-физик. Все права защищены.</p>
         <p><a href="#">Политика конфиденциальности</a></p>
     </footer>
 
@@ -75,13 +75,11 @@
     <div id="articleModal" class="modal">
         <div class="modal-content">
             <span class="close-modal">×</span>
-            <div id="modalBody">
-                <!-- Контент полной статьи подгружается сюда динамически -->
-            </div>
+            <div id="modalBody"></div>
         </div>
     </div>
 
-    <!-- Массив статей — используется в renderArticles и поиске -->
+    <!-- Массив статей — должен быть ДО подключения script.js -->
     <script>
     const initialArticles = [
         {
