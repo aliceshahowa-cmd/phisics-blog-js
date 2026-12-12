@@ -648,3 +648,16 @@ body.dark-theme #modalBody .formula {
         padding: 16px;
     }
 }
+.like-btn {
+    background: none;
+    border: 1px solid #3a8dbf;
+    color: #3a8dbf;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.like-btn:hover {
+    background: #3a8dbf;
+    color: white;
+}
