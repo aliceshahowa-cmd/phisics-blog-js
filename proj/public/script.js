@@ -1,20 +1,31 @@
 // =======================================================================
 // 1. ГЛОБАЛЬНЫЙ МАССИВ СТАТЕЙ
 // =======================================================================
+// Глобальный массив, в котором будут храниться статьи с сервера
+// (нужен для работы живого поиска)
 let allArticles = [];
+
 const postsContainer = document.getElementById('postsContainer');
 
-// Загружаем сохранённые статьи из localStorage, если они есть,
-// иначе берём initialArticles из HTML и сохраняем их
-const savedArticles = localStorage.getItem('savedArticles');
+// Функция загрузки статей с бэкенда
+async function loadArticlesFromServer() {
+    try {
+        // 1. Отправляем GET-запрос на API-эндпоинт
+        const response = await fetch('/api/posts');
 
-if (savedArticles) {
-    allArticles = JSON.parse(savedArticles);
-} else {
-    allArticles = initialArticles;
-    localStorage.setItem('savedArticles', JSON.stringify(allArticles));
+        // 2. Превращаем JSON-ответ в массив объектов JS
+        allArticles = await response.json();
+
+        // 3. Отрисовываем статьи на странице
+        renderArticles(allArticles);
+    } catch (error) {
+        console.error('Не удалось загрузить статьи с сервера:', error);
+        postsContainer.innerHTML = '<p>Ошибка соединения с сервером. Попробуйте позже.</p>';
+    }
 }
 
+// Запускаем загрузку сразу при открытии страницы
+loadArticlesFromServer();
 // =======================================================================
 // 2. РЕНДЕРИНГ СТАТЕЙ
 // =======================================================================
@@ -143,45 +154,72 @@ const postTextInput = document.getElementById('postText');
 const postTagsInput = document.getElementById('postTags');
 
 if (addForm) {
-    addForm.addEventListener('submit', function(event) {
-        event.preventDefault();
+    addForm.addEventListener('submit', async function(event) {
+    event.preventDefault(); // Отменяем перезагрузку страницы
 
-        const titleValue = postTitleInput.value.trim();
-        const textValue = postTextInput.value.trim();
-        const tagsValue = postTagsInput.value.trim() || '#физика #код';
+    const titleValue = postTitleInput.value.trim();
+    const textValue = postTextInput.value.trim();
+    const tagsValue = postTagsInput.value.trim() || '#путешествия';
 
-        if (titleValue.length < 5) {
-            alert('Ошибка: Заголовок статьи должен быть не короче 5 символов!');
-            return;
-        }
-        if (textValue.length < 20) {
-            alert('Ошибка: Описание слишком короткое (минимум 20 символов)!');
-            return;
-        }
+    if (titleValue.length < 5 || textValue.length < 10) {
+        alert('Пожалуйста, заполните заголовок (от 5 симв.) и текст (от 10 симв.)!');
+        return;
+    }
 
-        const today = new Date();
-        const formattedDate = today.toLocaleDateString('ru-RU', {
-            day: 'numeric', month: 'long', year: 'numeric'
-        });
-        const isoDate = today.toISOString().split('T')[0];
-
-        const newArticle = {
-            id: Date.now(),
-            title: titleValue,
-            date: formattedDate,
-            isoDate: isoDate,
-            text: textValue,
-            tags: tagsValue
-        };
-
-        allArticles.unshift(newArticle);
-        localStorage.setItem('savedArticles', JSON.stringify(allArticles)); // ← СОХРАНЕНИЕ
-        renderArticles(allArticles);
-        addForm.reset();
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('ru-RU', {
+        day: 'numeric', month: 'long', year: 'numeric'
     });
+    const isoDate = today.toISOString().split('T')[0];
+
+    // Формируем объект для отправки на сервер
+    const articleData = {
+        title: titleValue,
+        date: formattedDate,
+        isoDate: isoDate,
+        text: textValue,
+        tags: tagsValue
+    };
+
+    try {
+        // Отправляем POST-запрос с JSON-данными в теле
+        const response = await fetch('/api/posts', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json' // Обязательный заголовок
+            },
+            body: JSON.stringify(articleData) // JS-объект → JSON-строка
+        });
+
+        if (response.ok) {
+            // Получаем созданную статью (уже с ID из БД)
+            const createdArticle = await response.json();
+
+            // Добавляем в начало локального массива и перерисовываем
+            allArticles.unshift(createdArticle);
+            renderArticles(allArticles);
+            addForm.reset();
+        } else {
+            alert('Ошибка при сохранении статьи на сервере.');
+        }
+    } catch (error) {
+        console.error('Сетевая ошибка:', error);
+    }
+});
 }
 
 // =======================================================================
 // 7. ПЕРВИЧНЫЙ РЕНДЕР
 // =======================================================================
 renderArticles(allArticles);
+app.patch('/api/posts/:id/like', (req, res) => {
+    const postId = req.params.id; // Получаем ID статьи из адресной строки
+    const sql = 'UPDATE posts SET likes = likes + 1 WHERE id = ?';
+
+    db.run(sql, [postId], function(err) {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+        res.json({ message: 'Лайк засчитан', changes: this.changes });
+    });
+});
