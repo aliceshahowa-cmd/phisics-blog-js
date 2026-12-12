@@ -1,22 +1,27 @@
-let allArticles = [];
+// Стартовые 5 статей (на случай, если память браузера пуста)
+const initialArticles = [
+    { id: 1, title: 'Введение в кинематику — 1 урок', date: '9 класс', isoDate: '2026-09-01', text: 'Что изучает кинематика. Механическое движение, тело отсчёта, система координат, материальная точка. Относительность движения. Основные понятия: траектория, путь, перемещение.', tags: 'кинематика, введение, 1 урок', likes: 0 },
+    { id: 2, title: 'Прямолинейное равномерное движение — 2 урок', date: '9 класс', isoDate: '2026-09-08', text: 'Определение равномерного прямолинейного движения. Скорость, её направление и единицы измерения. Формула скорости и перемещения. Графики скорости и координаты от времени.', tags: 'равномерное движение, скорость, 2 урок', likes: 0 },
+    { id: 3, title: 'Решение задач по теме «Прямолинейное равномерное движение» — 3 урок', date: '9 класс', isoDate: '2026-09-15', text: 'Практикум: задачи на нахождение скорости, пути и времени. Чтение и построение графиков равномерного движения. Разбор типовых задач ОГЭ.', tags: 'решение задач, равномерное движение, 3 урок', likes: 0 },
+    { id: 4, title: 'Прямолинейное равноускоренное движение — 4 урок', date: '9 класс', isoDate: '2026-09-22', text: 'Ускорение, его физический смысл и единицы измерения. Формулы скорости и перемещения при равноускоренном движении. Графики ускорения и скорости. Свободное падение как пример.', tags: 'ускорение, равноускоренное движение, 4 урок', likes: 0 },
+    { id: 5, title: 'Решение задач по теме «Прямолинейное равноускоренное движение» — 5 урок', date: '9 класс', isoDate: '2026-09-29', text: 'Практикум: задачи на формулы скорости и перемещения при равноускоренном движении. Чтение графиков. Разбор задач повышенной сложности и подготовка к ОГЭ.', tags: 'решение задач, ускорение, 5 урок', likes: 0 }
+];
+
+// Берем статьи из памяти браузера или ставим стартовые
+let allArticles = JSON.parse(localStorage.getItem('savedArticles')) || initialArticles;
 const postsContainer = document.getElementById('postsContainer');
 
-async function loadArticlesFromServer() {
-    try {
-        const response = await fetch('/api/posts');
-        allArticles = await response.json();
-        renderArticles(allArticles);
-    } catch (error) {
-        console.error('Не удалось загрузить статьи:', error);
-        postsContainer.innerHTML = '<p>Ошибка соединения с сервером.</p>';
-    }
+// Функция сохранения в память браузера
+function saveToStorage() {
+    localStorage.setItem('savedArticles', JSON.stringify(allArticles));
 }
 
+// Отрисовка статей
 function renderArticles(articlesArray) {
     postsContainer.innerHTML = '';
 
     if (articlesArray.length === 0) {
-        postsContainer.innerHTML = '<p>Ничего не найдено</p>';
+        postsContainer.innerHTML = '<p class="no-results">Ничего не найдено</p>';
         return;
     }
 
@@ -29,11 +34,10 @@ function renderArticles(articlesArray) {
                 </header>
                 <p class="article-text short">${article.text}</p>
                 <button class="read-more-btn">Читать далее</button>
-                <footer><p>Теги: ${article.tags}</p></footer>
                 <footer>
-                <p>Теги: ${article.tags}</p>
-                <button class="like-btn" data-id="${article.id}">❤ Лайк <span>${article.likes || 0}</span></button>
-                 </footer>
+                    <p>Теги: ${article.tags}</p>
+                    <button class="like-btn" data-id="${article.id}">❤ Лайк <span>${article.likes || 0}</span></button>
+                </footer>
             </article>
         `;
         postsContainer.insertAdjacentHTML('beforeend', articleHtml);
@@ -42,6 +46,7 @@ function renderArticles(articlesArray) {
     initModal();
 }
 
+// Живой поиск
 const searchInput = document.getElementById('searchInput');
 if (searchInput) {
     searchInput.addEventListener('input', function(event) {
@@ -55,6 +60,7 @@ if (searchInput) {
     });
 }
 
+// Модальное окно
 const modal = document.getElementById('articleModal');
 const modalBody = document.getElementById('modalBody');
 const closeModalSpan = document.querySelector('.close-modal');
@@ -85,6 +91,7 @@ function initModal() {
     };
 }
 
+// Тёмная тема
 const themeButton = document.getElementById('themeBtn');
 if (themeButton) {
     if (localStorage.getItem('theme') === 'dark') {
@@ -98,9 +105,10 @@ if (themeButton) {
     });
 }
 
+// Добавление статьи (без сервера, в память браузера)
 const addForm = document.getElementById('addArticleForm');
 if (addForm) {
-    addForm.addEventListener('submit', async function(event) {
+    addForm.addEventListener('submit', function(event) {
         event.preventDefault();
         const titleValue = document.getElementById('postTitle').value.trim();
         const textValue = document.getElementById('postText').value.trim();
@@ -115,44 +123,36 @@ if (addForm) {
         const formattedDate = today.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
         const isoDate = today.toISOString().split('T')[0];
 
-        try {
-            const response = await fetch('/api/posts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: titleValue, date: formattedDate, isoDate: isoDate, text: textValue, tags: tagsValue })
-            });
+        const newArticle = {
+            id: Date.now(),
+            title: titleValue,
+            date: formattedDate,
+            isoDate: isoDate,
+            text: textValue,
+            tags: tagsValue,
+            likes: 0
+        };
 
-            if (response.ok) {
-                const createdArticle = await response.json();
-                allArticles.unshift(createdArticle);
-                renderArticles(allArticles);
-                addForm.reset();
-            } else {
-                alert('Ошибка при сохранении.');
-            }
-        } catch (error) {
-            console.error('Ошибка:', error);
-        }
+        allArticles.unshift(newArticle);
+        saveToStorage();
+        renderArticles(allArticles);
+        addForm.reset();
     });
 }
-// Обработчик клика по лайкам
-document.addEventListener('click', async function(event) {
-    // Проверяем, что кликнули именно по кнопке лайка
+
+// Лайки (без сервера, в память браузера)
+document.addEventListener('click', function(event) {
     if (event.target.closest('.like-btn')) {
         const btn = event.target.closest('.like-btn');
-        const articleId = btn.getAttribute('data-id');
+        const articleId = parseInt(btn.getAttribute('data-id'));
+        const article = allArticles.find(item => item.id === articleId);
         
-        // Отправляем запрос на сервер
-        const response = await fetch(`/api/posts/${articleId}/like`, {
-            method: 'PATCH'
-        });
+        article.likes = (article.likes || 0) + 1;
+        btn.querySelector('span').textContent = article.likes;
         
-        if (response.ok) {
-            const data = await response.json();
-            // Обновляем цифру на кнопке
-            btn.querySelector('span').textContent = data.likes;
-        }
+        saveToStorage(); // Сохраняем лайк в браузере
     }
 });
 
-loadArticlesFromServer();
+// Первичный запуск
+renderArticles(allArticles);
